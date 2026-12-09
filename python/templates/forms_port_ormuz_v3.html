@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <title>Flask + Bokeh + Forms + Ajax - Ormuz data </title>
+
+  </head>
+  <body>
+	<table>
+	<tr><h2>Selectionner une valeur pour modifier un graphique <h2> <br> </tr>
+	<tr>
+		<td>
+			<div id="plot_content">
+				{{ plot_div|indent(4)|safe }}
+				{{ plot_script|indent(4)|safe }}
+			</div>
+	   </td>
+		<td>un commentaire bidon fait avec <a href="https://demo.bokeh.org/">bokeh</a>
+			<br>que vous pouvez changer avec : 
+			<br>{{ message|indent(4)|safe }}
+		</td>
+	</tr>
+    		<tr>
+			<td span="2">
+		<form action="/formCountry">
+			<label for="cars">Choose a Country:</label>
+			<select id="state-select" name="country">
+			  <option value="China, People's Republic Of">République de Chine</option>
+			  <option value="Spain">Espagne</option>
+			  {{ liste_ports|indent(4)|safe }} 
+			</select>
+			<input type="submit" value="Submit">
+		</form>
+			</td>
+		</tr>
+
+
+        <!-- choosing a port-->
+		<tr>
+			<td span="2">
+		<form action="/formPorts">
+			<label for="cars">Choose a Port:</label>
+			<select id="port-select" name="originePort">
+			  <option value="Shanghai">Shanghai</option>
+			  <option value="Singapore">Singapore</option>
+			  <option value="Yangzhou">Yangzhou port in maybe China</option>
+			  {{ liste_ports|indent(4)|safe }} 
+			</select>
+            <input type="text" name="destinationPort" value="the default value that is displayed">
+			<input type="submit" value="Submit">
+		</form>
+			</td>
+		</tr>
+
+		<tr><td span="2"><h2>Carte des grands ports du monde</h2></td></tr>
+		<tr><td span="2">
+			<div id="carte">{{ msg | safe }} </div>
+		</td></tr>
+		
+	</table>
+
+	<!-- THIS IS REQUIRED TO MAKE WORKING AJAX things bellow ! -->
+	<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+	
+    <script type="text/javascript">
+
+        /* one for the map */
+        $(document).ready(function() {
+          $('#port-select').change(function(event){
+              event.preventDefault();
+              console.log($("#state-select").val());
+              alert('autre port');
+              $.getJSON('/updatemap', {
+                  originePort: $("#port-select").val(),
+                  }, function(data) {
+                      $('#carte').html(data.html_plot);
+              });
+              return false;
+          });
+        });
+
+        /* one for the graphic */
+        $(document).ready(function() {
+          $('#state-select').change(function(event){
+              event.preventDefault();
+              console.log($("#state-select").val());
+              console.log('Is it OK?');
+              alert('changement pays');
+              
+              $.getJSON('/update_graphic', {
+                  country: $("#state-select").val(),
+                  }, function(data) {
+                      $('#plot_content').html(data.html_plot);
+              });
+              
+              return false;
+          });
+        });
+      </script>
+	       <!-- SCRIPTS section at the end of the HTML file -->
+       {{ js_resources|indent(4)|safe }}
+       {{ css_resources|indent(4)|safe }}
+  </body>
+</html>
